@@ -320,7 +320,10 @@ def load_profile_validation(path):
     try:
         with open(path, encoding="utf-8") as f:
             metadata = json.load(f)
-        bound = float(metadata["conservative_two_vehicle_gap_error_bound_m"])
+        # Current calibration metadata stores the bound inside
+        # ``holdout_validation``. Keep the root-level fallback for older files.
+        validation = metadata.get("holdout_validation", metadata)
+        bound = float(validation["conservative_two_vehicle_gap_error_bound_m"])
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
         return None, "INVALID_PROFILE_VALIDATION_METADATA"
     if not math.isfinite(bound) or bound < 0:
@@ -495,7 +498,7 @@ def collision_callback(event_queue):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Two-vehicle CARLA Safety Gate pilot v1.1; delay is configurable, physics remains unchanged.")
+    parser = argparse.ArgumentParser(description="Two-vehicle CARLA Safety Gate pilot v1.2.2; initial episode conditions are checked.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=2000)
     parser.add_argument("--map", default=DEFAULT_MAP)
@@ -509,6 +512,8 @@ def main():
     parser.add_argument("--approach-max-brake", type=float, default=DEFAULT_APPROACH_MAX_BRAKE)
     parser.add_argument("--initial-gap-m", type=float, default=DEFAULT_INITIAL_GAP_M,
                         help="Initial bumper-to-bumper gap in metres; default 22.53 (pilot setting only).")
+    parser.add_argument("--initial-gap-tolerance-m", type=float, default=0.05,
+                        help="Maximum absolute difference between requested and measured episode-start bumper gap.")
     parser.add_argument("--d0-m", type=float, default=DEFAULT_D0_M)
     parser.add_argument("--headway-s", type=float, default=DEFAULT_HEADWAY_S)
     parser.add_argument("--pd-kp", type=float, default=DEFAULT_PD_KP)
@@ -539,8 +544,9 @@ def main():
             f"Target speed must be within calibrated range {CALIBRATED_MIN_SPEED_KMH:.4f}–"
             f"{CALIBRATED_MAX_SPEED_KMH:.4f} km/h"
         )
-    if args.initial_gap_m <= 0 or args.settle_time_s <= 0 or args.max_episode_s <= 0:
-        parser.error("Initial gap, settle time, and episode duration must be positive")
+    if (args.initial_gap_m <= 0 or args.initial_gap_tolerance_m <= 0
+            or args.settle_time_s <= 0 or args.max_episode_s <= 0):
+        parser.error("Initial gap, initial-gap tolerance, settle time, and episode duration must be positive")
     if args.gate_delay_s < 0 or args.safe_margin_m <= 0 or args.prediction_horizon_s <= 0:
         parser.error("Gate delay must be >= 0; safety margin and prediction horizon must be > 0")
     if args.max_profile_gap_error_m <= 0:
@@ -722,7 +728,7 @@ def main():
                 now = get_snapshot_time(world)
                 for vehicle, label in ((ego, "ego"), (lead, "lead")):
                     v = max(0.0, forward_speed_mps(vehicle))
-                    in_band = (target_mps - tolerance_mps <= v <= CALIBRATED_MAX_SPEED_KMH / 3.6)
+                    in_band = abs(v - target_mps) <= tolerance_mps
                     if in_band:
                         if stable_since[vehicle.id] is None:
                             stable_since[vehicle.id] = now
@@ -777,6 +783,39 @@ def main():
             # ego is controlled only by the PD controller (no Safety Gate).
             episode_start_time = get_snapshot_time(world)
             gap_at_episode_start = bumper_gap_m(ego, lead, ego.get_transform().get_forward_vector())
+            gap_error_at_episode_start = gap_at_episode_start - args.initial_gap_m
+            ego_speed_error_kmh = ego_v0 * 3.6 - args.target_speed_kmh
+            lead_speed_error_kmh = lead_v0 * 3.6 - args.target_speed_kmh
+            print(
+                "Episode-start condition check: "
+                f"requested_gap={args.initial_gap_m:.4f} m, "
+                f"measured_gap={gap_at_episode_start:.4f} m, "
+                f"gap_error={gap_error_at_episode_start:+.4f} m, "
+                f"gap_tolerance=+/-{args.initial_gap_tolerance_m:.4f} m; "
+                f"ego_speed={ego_v0*3.6:.4f} km/h, "
+                f"lead_speed={lead_v0*3.6:.4f} km/h, "
+                f"target_speed={args.target_speed_kmh:.4f} km/h, "
+                f"speed_tolerance=+/-{args.speed_tolerance_kmh:.4f} km/h"
+            )
+            if abs(gap_error_at_episode_start) > args.initial_gap_tolerance_m:
+                raise RuntimeError(
+                    "EPISODE_NOT_STARTED: measured bumper gap is outside the configured tolerance; "
+                    f"requested={args.initial_gap_m:.4f} m, measured={gap_at_episode_start:.4f} m, "
+                    f"error={gap_error_at_episode_start:+.4f} m, "
+                    f"tolerance=+/-{args.initial_gap_tolerance_m:.4f} m"
+                )
+            if abs(ego_speed_error_kmh) > args.speed_tolerance_kmh:
+                raise RuntimeError(
+                    "EPISODE_NOT_STARTED: ego initial speed is outside the configured target-speed tolerance; "
+                    f"target={args.target_speed_kmh:.4f} km/h, measured={ego_v0*3.6:.4f} km/h, "
+                    f"tolerance=+/-{args.speed_tolerance_kmh:.4f} km/h"
+                )
+            if abs(lead_speed_error_kmh) > args.speed_tolerance_kmh:
+                raise RuntimeError(
+                    "EPISODE_NOT_STARTED: lead initial speed is outside the configured target-speed tolerance; "
+                    f"target={args.target_speed_kmh:.4f} km/h, measured={lead_v0*3.6:.4f} km/h, "
+                    f"tolerance=+/-{args.speed_tolerance_kmh:.4f} km/h"
+                )
             ego_start_loc = ego.get_location()
             lead_start_loc = lead.get_location()
             lead_forward = lead.get_transform().get_forward_vector()
@@ -1117,6 +1156,12 @@ def main():
             "calibrated_speed_range_kmh": [CALIBRATED_MIN_SPEED_KMH, CALIBRATED_MAX_SPEED_KMH],
             "requested_initial_bumper_gap_m": args.initial_gap_m,
             "measured_initial_bumper_gap_m": gap_at_episode_start,
+            "initial_bumper_gap_error_m": gap_error_at_episode_start,
+            "initial_bumper_gap_tolerance_m": args.initial_gap_tolerance_m,
+            "initial_condition_check": "PASS",
+            "initial_speed_target_tolerance_kmh": args.speed_tolerance_kmh,
+            "ego_initial_speed_error_from_target_kmh": ego_speed_error_kmh,
+            "lead_initial_speed_error_from_target_kmh": lead_speed_error_kmh,
             "final_bumper_gap_m": final_bumper_gap,
             "desired_gap_at_start_m": args.d0_m + args.headway_s * ego_v0,
             "ego_vehicle_physics": ego_physics,
