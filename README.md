@@ -132,6 +132,8 @@ The three repetitions at each target speed are repeated simulation runs intended
 
 The calibration profiles are intended for subsequent Safety Gate forecasting. Their use for forecasting requires a separate validation of the profile construction and interpolation procedure. Calibration data alone do not establish the accuracy of future collision predictions.
 
+**Reproducible source-file hashes on Windows.** SHA-256 values recorded in `calibration_12_run_summary.csv` are calculated from the original committed bytes of each source timestep and summary CSV, retrieved from `HEAD` using Git. Before hashing, the build script verifies that each working-tree source file is byte-identical to its committed version. If a source file differs from `HEAD`, the build stops rather than recording a hash for modified data. This makes source hashes independent of Windows line-ending conversion settings (`core.autocrlf`). To rebuild the calibration artifacts, use a clean checkout of the intended commit.
+
 ## Two-vehicle pilot
 
 The two-vehicle pilot evaluates the Safety Gate approach in a simulated vehicle-following scenario.

@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import os
+import subprocess
 import re
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -34,12 +35,32 @@ def write_csv(path, rows, fields):
         writer.writerows(rows)
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
+def sha256_file(path, repo_root):
+    rel_path = os.path.relpath(path, repo_root).replace(os.sep, "/")
+    if rel_path == ".." or rel_path.startswith("../"):
+        raise RuntimeError(f"Hash source is outside the Git repository: {path}")
+
+    result = subprocess.run(
+        ["git", "-C", repo_root, "show", f"HEAD:{rel_path}"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if result.returncode != 0:
+        error = result.stderr.decode("utf-8", errors="replace").strip()
+        raise RuntimeError(
+            f"Cannot read committed source bytes for {rel_path}: {error}"
+        )
+
     with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest()
+        working_bytes = f.read()
+
+    if working_bytes != result.stdout:
+        raise RuntimeError(
+            f"Working file differs from HEAD; refusing to hash: {rel_path}"
+        )
+
+    return hashlib.sha256(result.stdout).hexdigest()
 
 
 def fnum(row, key, source):
@@ -72,7 +93,7 @@ def mean(values):
     return sum(values) / len(values) if values else float("nan")
 
 
-def profile_from_run(timestep_path, summary_path, target_speed, repeat_from_filename, dt):
+def profile_from_run(timestep_path, summary_path, target_speed, repeat_from_filename, dt, repo_root):
     timestep = read_csv(timestep_path)
     summary_rows = read_csv(summary_path)
     if len(summary_rows) != 1:
@@ -114,8 +135,8 @@ def profile_from_run(timestep_path, summary_path, target_speed, repeat_from_file
         "repeat_from_filename": repeat_from_filename,
         "source_timestep_file": os.path.basename(timestep_path),
         "source_summary_file": os.path.basename(summary_path),
-        "source_timestep_sha256": sha256_file(timestep_path),
-        "source_summary_sha256": sha256_file(summary_path),
+        "source_timestep_sha256": sha256_file(timestep_path, repo_root),
+        "source_summary_sha256": sha256_file(summary_path, repo_root),
         "inner_run_id": inner_run_id,
         "repeat_field_in_source": ";".join(repeat_values),
         "actual_initial_speed_kmh": fnum(summary, "actual_speed_at_brake_kmh", summary_path),
@@ -147,6 +168,14 @@ def main():
     parser.add_argument("--metadata-output", default="calibration_profile_validation.json")
     parser.add_argument("--allowed-gap-error-m", type=float, default=DEFAULT_ALLOWED_GAP_ERROR_M)
     args = parser.parse_args()
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    git_root_result = subprocess.run(
+        ["git", "-C", script_dir, "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    repo_root = os.path.abspath(git_root_result.stdout.strip())
     if args.allowed_gap_error_m <= 0:
         parser.error("--allowed-gap-error-m must be > 0")
 
@@ -192,7 +221,7 @@ def main():
     for speed, repeat, path in matches:
         base = os.path.basename(path).replace("_timestep.csv", "")
         s_path = os.path.join(data_dir, base + "_summary.csv")
-        run = profile_from_run(path, s_path, speed, repeat, dt)
+        run = profile_from_run(path, s_path, speed, repeat, dt, repo_root)
         seen_inner_ids[run["inner_run_id"]].append(run["source_timestep_file"])
         runs.append(run)
     for run in runs:
