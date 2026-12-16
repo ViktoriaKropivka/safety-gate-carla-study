@@ -1,0 +1,185 @@
+﻿{
+  "created_utc": "2026-12-16T15:47:18Z",
+  "stage": "Baseline C / Safety Gate / configurable artificial delay",
+  "client_version": "0.9.16",
+  "server_version": "0.9.16",
+  "map": "Carla/Maps/Town04_Opt",
+  "spawn_index": 90,
+  "vehicle_blueprint": "vehicle.lincoln.mkz_2017",
+  "fixed_delta_seconds": 0.01,
+  "no_rendering_mode": true,
+  "weather": "ClearNoon",
+  "warmup_frame": 143135,
+  "target_speed_kmh": 49.2787,
+  "ego_target_speed_kmh": 49.2787,
+  "lead_target_speed_kmh": 49.2787,
+  "ego_initial_speed_kmh": 49.20654240054693,
+  "lead_initial_speed_kmh": 49.206635215219606,
+  "calibrated_speed_range_kmh": [
+    19.3085,
+    49.2787
+  ],
+  "requested_initial_bumper_gap_m": 22.53,
+  "measured_initial_bumper_gap_m": 22.516840263687925,
+  "initial_bumper_gap_error_m": -0.01315973631207612,
+  "initial_bumper_gap_tolerance_m": 0.05,
+  "initial_condition_check": "PASS",
+  "initial_speed_target_tolerance_kmh": 0.1,
+  "ego_initial_speed_error_from_target_kmh": -0.07215759945307099,
+  "lead_initial_speed_error_from_target_kmh": -0.07206478478039458,
+  "final_bumper_gap_m": 5.742609088275486,
+  "desired_gap_at_start_m": 22.502726000227888,
+  "ego_vehicle_physics": {
+    "mass_kg": 1696.0,
+    "drag_coefficient": 0.30000001192092896,
+    "use_gear_autobox": true,
+    "gear_switch_time_s": 0.10000000149011612,
+    "wheels": [
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 69.99999237060547
+      },
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 69.99999237060547
+      },
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 0.0
+      },
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 0.0
+      }
+    ]
+  },
+  "lead_vehicle_physics": {
+    "mass_kg": 1696.0,
+    "drag_coefficient": 0.30000001192092896,
+    "use_gear_autobox": true,
+    "gear_switch_time_s": 0.10000000149011612,
+    "wheels": [
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 69.99999237060547
+      },
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 69.99999237060547
+      },
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 0.0
+      },
+      {
+        "tire_friction": 3.5,
+        "max_brake_torque_Nm": 800.0,
+        "radius_cm": 35.5,
+        "max_steer_angle_deg": 0.0
+      }
+    ]
+  },
+  "tire_friction_readback_all_wheels": [
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5,
+    3.5
+  ],
+  "lead_brake_command": 1.0,
+  "reference_profile_mode": "MULTI_SPEED_LIBRARY",
+  "ego_profile_selection": "INTERPOLATED:39.268400-49.278700kmh@49.206542kmh",
+  "lead_profile_selection": "INTERPOLATED:39.268400-49.278700kmh@49.206635kmh",
+  "ego_profile_selection_error": null,
+  "lead_profile_selection_error": null,
+  "reference_profile_path": "C:\\Users\\User\\Downloads\\safety-gate-carla-study\\calibration\\data\\braking_profiles_4speeds_mean.csv",
+  "safety_gate": {
+    "delay_s": 0.1,
+    "safe_margin_m": 4.0,
+    "prediction_horizon_s": 2.0,
+    "gate_triggered": true,
+    "gate_latched": true,
+    "gate_reason": "UNSAFE",
+    "invalid_reason": null,
+    "invalid_event_count": 0,
+    "unsafe_cancel_count": 0,
+    "valid_forecast_ticks": 1088,
+    "invalid_forecast_ticks": 0,
+    "minimum_predicted_gap_m": 5.742867372815459,
+    "profile_gap_error_bound_m": 1.7961018206886958,
+    "maximum_allowed_profile_gap_error_m": 1.8,
+    "minimum_predicted_gap_lower_bound_m": 3.946765552126763,
+    "profile_validation_json": "C:\\Users\\User\\Downloads\\safety-gate-carla-study\\calibration\\data\\calibration_profile_validation.json",
+    "t_U_s": 10.769999759271741,
+    "unsafe_candidate_t_U_s": 10.769999759271741,
+    "collision_time_s": null,
+    "collision_time_source": null,
+    "collision_callback_arrived_after_loop": false,
+    "t_B_req_s": 10.869999757036567,
+    "t_B_applied_s": 10.87999975681305,
+    "t_B_act_s": 10.91999975591898,
+    "t_B_act_diagnostic_s": null,
+    "D_SG_s": 0.1,
+    "D_SG_collision_upper_bound_s": null,
+    "D_SG_status": "MEASURED",
+    "D_SG_timestamp_difference_s": 0.09999999776482582,
+    "D_req_to_applied_s": 0.009999999776482582,
+    "D_total_s": 0.14999999664723873,
+    "preexisting_ego_decel_at_tU": false,
+    "ego_pd_brake_at_tU": 0.0,
+    "ego_smoothed_accel_at_tU_mps2": 0.9215320606599852,
+    "t_B_act_definition": "Causally interpretable onset timestamp is populated only when no stable ego deceleration was present at t_U; otherwise it is null.",
+    "t_B_act_diagnostic_definition": "Diagnostic onset detected after Gate full-brake readback; it is not attributed to a new Gate reaction when t_U is absent or ego was already decelerating at t_U.",
+    "t_U_definition": "Start of the uninterrupted UNSAFE_PENDING interval that actually reaches the intervention deadline; canceled earlier UNSAFE candidates remain visible in the timestep log.",
+    "gate_delay_definition": "D_SG_s measures artificial Gate waiting from the start of the uninterrupted UNSAFE_PENDING interval that reaches a Gate request. The configured delay is 10 ticks at 0.01 s per tick. If collision occurs before request, D_SG_s and t_U_s remain null because no Gate request occurred; unsafe_candidate_t_U_s records the pending onset, collision_time_s records the collision time, and D_SG_collision_upper_bound_s records the elapsed pending time from onset to collision. This elapsed time is an upper bound on tolerable waiting (a safe delay must be shorter); the nominal configured delay is never substituted for a measurement.",
+    "forecast_error_policy": "Subtract the preliminary two-vehicle engineering margin from the raw predicted minimum gap. This margin is not a validated error bound for the revised multi-speed predictor. If metadata is missing, invalid, or exceeds the configured allowance, invoke immediate INVALID fail-safe braking.",
+    "latch_rule": "After Gate sends full-brake command, BRAKE_ACTIVE remains latched and cannot revert to SAFE/UNSAFE/INVALID.",
+    "invalid_policy": "INVALID before a brake request triggers immediate fail-safe full braking; it bypasses artificial delay.",
+    "ego_profile_prediction": "Ego and lead independently select or interpolate profiles from their measured episode-start speeds. Ego current speed is phase-matched to its selected profile; lead continues its selected profile from elapsed time since its brake command. No extrapolation is performed outside the library range."
+  },
+  "ego_pd_parameters": {
+    "d0_m": 2.0,
+    "headway_s": 1.5,
+    "kp_s_minus_2": 0.2,
+    "kd_s_minus_1": 0.6,
+    "acceleration_limits_mps2": [
+      -6.0,
+      2.0
+    ],
+    "throttle_mapping": "max(0, min(1, a_cmd/2)) when a_cmd >= 0",
+    "brake_mapping": "max(0, min(1, -a_cmd/6)) when a_cmd < 0"
+  },
+  "ego_deceleration_onset_estimate_s": 0.05999999865889549,
+  "lead_deceleration_onset_estimate_s": 0.04999999888241291,
+  "min_bumper_gap_m": 5.742492146192859,
+  "collision_detected": false,
+  "collision_events": [],
+  "episode_duration_s": 11.03999975323677,
+  "lead_profile_speed_mae_mps": 0.0011485313002409943,
+  "lead_profile_displacement_mae_m": 0.006080868880987017,
+  "reference_profile_csv": "C:\\Users\\User\\Downloads\\safety-gate-carla-study\\calibration\\data\\braking_profiles_4speeds_mean.csv",
+  "profile_validation_json": "C:\\Users\\User\\Downloads\\safety-gate-carla-study\\calibration\\data\\calibration_profile_validation.json",
+  "profile_gap_error_bound_m": 1.7961018206886958,
+  "maximum_allowed_profile_gap_error_m": 1.8,
+  "gate_delay_ticks": 10,
+  "csv_output": "C:\\Users\\User\\Downloads\\safety-gate-carla-study\\results\\remark6_safety_gate_delay_and_braking_timestamps.csv",
+  "ego_acceleration_diagnostics": "CARLA-reported world acceleration vector plus longitudinal/lateral projection; gear, hand_brake, reverse and manual_gear_shift are logged per tick.",
+  "note": "Pilot runner v1.2.3 multi-speed profile integration. Vehicle physics remains unchanged. Ego and lead independently select/interpolate their braking profiles from measured episode-start speeds. The 1.796102 m profile margin remains preliminary and is not validated for this multi-speed interpolation predictor; assess it before the main experimental series."
+}
